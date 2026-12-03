@@ -22,10 +22,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.subscriptions : (
+        (length(v.subscription_name) >= 1 && length(v.subscription_name) <= 64) && (!strcontains(v.subscription_name, "<") && !strcontains(v.subscription_name, ">") && !strcontains(v.subscription_name, ";") && !strcontains(v.subscription_name, "|"))
+      )
+    ])
+    error_message = "all of: must be between 1 and 64 characters; must not contain any of: <>;|"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subscriptions : (
         v.alias == null || (length(v.alias) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.subscriptions : (
+        v.workload == null || (contains(["DevTest", "Production"], v.workload))
+      )
+    ])
+    error_message = "must be one of: DevTest, Production"
   }
   validation {
     condition = alltrue([
@@ -43,6 +59,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
