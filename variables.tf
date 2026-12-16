@@ -52,7 +52,7 @@ EOT
         v.workload == null || (contains(["DevTest", "Production"], v.workload))
       )
     ])
-    error_message = "must be one of: DevTest, Production"
+    error_message = "must be one of: \"DevTest\", \"Production\""
   }
   validation {
     condition = alltrue([
